@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personality Traits — MyCorps</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#1e3a5f;--primary-light:#2d5a8e;--secondary:#e85d04;
+  --bg:#f0f4f8;--card:#fff;--text:#1a202c;--muted:#718096;
+  --cO:#7c3aed;--cC:#0284c7;--cE:#ea580c;--cA:#16a34a;--cN:#dc2626;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+
+/* ── WELCOME ── */
+#sw{background:linear-gradient(145deg,#0f2544 0%,#1e3a5f 60%,#2d5a8e 100%);color:#fff;align-items:center;justify-content:center;padding:40px 20px;text-align:center}
+.wc{max-width:520px;width:100%}
+.wlogo{font-size:64px;margin-bottom:16px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.wtitle{font-size:34px;font-weight:900;margin-bottom:6px;letter-spacing:-1px}
+.wsub{font-size:15px;opacity:.75;margin-bottom:32px}
+.wbadges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:36px}
+.badge{background:rgba(255,255,255,.15);padding:6px 14px;border-radius:20px;font-size:12px;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.2)}
+.rcards{display:flex;flex-direction:column;gap:14px}
+.rcard{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);border-radius:18px;padding:22px;cursor:pointer;transition:all .3s;display:flex;align-items:center;gap:16px;text-align:left}
+.rcard:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45);transform:translateY(-2px)}
+.rico{font-size:38px}
+.rtitle{font-size:17px;font-weight:700;margin-bottom:3px}
+.rdesc{font-size:13px;opacity:.7}
+
+/* ── INTRO ── */
+#si{background:var(--bg);align-items:center;justify-content:center;padding:30px 20px}
+.icard{background:#fff;border-radius:22px;padding:36px;max-width:540px;width:100%;box-shadow:0 6px 32px rgba(0,0,0,.1);text-align:center}
+.iico{font-size:60px;margin-bottom:14px}
+.ititle{font-size:26px;font-weight:800;color:var(--primary);margin-bottom:8px}
+.idesc{font-size:15px;color:var(--muted);line-height:1.65;margin-bottom:24px}
+.steps{background:#f0f4f8;border-radius:14px;padding:16px;margin-bottom:28px;text-align:left}
+.step{display:flex;align-items:center;gap:12px;padding:7px 0}
+.snum{width:28px;height:28px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.stxt{font-size:14px;color:var(--text)}
+
+/* ── QUIZ ── */
+#sq{background:var(--bg)}
+.qhead{background:var(--primary);color:#fff;padding:16px 20px}
+.qpbar{background:rgba(255,255,255,.25);border-radius:10px;height:8px;overflow:hidden;margin-bottom:6px}
+.qpfill{background:var(--secondary);height:100%;border-radius:10px;transition:width .4s ease}
+.qptext{font-size:12px;opacity:.75}
+.qbody{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+.qcard{background:#fff;border-radius:22px;padding:32px;max-width:560px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,.08);animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.qnum{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.qtxt{font-size:20px;font-weight:600;line-height:1.5;margin-bottom:30px}
+.scale-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:10px}
+.sbtns{display:flex;gap:10px;justify-content:center;margin-bottom:26px}
+.sbtn{width:56px;height:56px;border-radius:50%;border:2.5px solid #e2e8f0;background:#fff;font-size:17px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--text)}
+.sbtn:hover{border-color:var(--primary);background:#f0f4ff;transform:scale(1.05)}
+.sbtn.sel[data-v="1"]{background:#dc2626;border-color:#dc2626;color:#fff}
+.sbtn.sel[data-v="2"]{background:#ea580c;border-color:#ea580c;color:#fff}
+.sbtn.sel[data-v="3"]{background:#ca8a04;border-color:#ca8a04;color:#fff}
+.sbtn.sel[data-v="4"]{background:#16a34a;border-color:#16a34a;color:#fff}
+.sbtn.sel[data-v="5"]{background:#0284c7;border-color:#0284c7;color:#fff}
+.qnav{display:flex;justify-content:space-between;align-items:center}
+
+/* ── RESULTS ── */
+#sr{background:var(--bg)}
+.rhead{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;padding:28px 20px;text-align:center}
+.rcontent{padding:16px;max-width:680px;margin:0 auto;width:100%}
+.ptype-card{background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:18px;padding:24px;color:#fff;text-align:center;margin:12px 0}
+.ptype-emo{font-size:52px;margin-bottom:8px}
+.ptype-name{font-size:22px;font-weight:800;margin-bottom:6px}
+.ptype-desc{font-size:14px;opacity:.85;line-height:1.55}
+.chart-wrap{background:#fff;border-radius:18px;padding:20px;margin:12px 0;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+.chart-inner{position:relative;height:260px}
+.tcard{background:#fff;border-radius:14px;padding:16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;align-items:center;gap:14px}
+.tico{font-size:26px;width:42px;text-align:center}
+.tinfo{flex:1}
+.tname{font-weight:700;font-size:14px;margin-bottom:4px}
+.tbarwrap{background:#f0f4f8;border-radius:8px;height:10px;overflow:hidden;margin:5px 0}
+.tbar{height:100%;border-radius:8px;transition:width 1.2s ease}
+.tscore{font-size:12px;color:var(--muted)}
+.code-box{background:#fff;border-radius:18px;padding:22px;margin:12px 0;text-align:center;box-shadow:0 2px 14px rgba(0,0,0,.06)}
+.code-val{font-family:'Courier New',monospace;font-size:17px;font-weight:700;background:#f0f4f8;padding:14px 20px;border-radius:10px;margin:10px 0;letter-spacing:1px;color:var(--primary);word-break:break-all}
+.code-hint{font-size:13px;color:var(--muted);margin-bottom:14px}
+
+/* ── FACILITATOR ── */
+#sf{background:#1a202c;color:#fff}
+.fnav{background:#2d3748;display:flex;gap:4px;padding:8px 10px;overflow-x:auto;flex-shrink:0;border-bottom:1px solid #4a5568}
+.fnbtn{padding:8px 16px;border-radius:8px;border:none;background:transparent;color:rgba(255,255,255,.55);cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;transition:all .2s}
+.fnbtn.act,.fnbtn:hover{background:var(--primary);color:#fff}
+.fcontent{flex:1;padding:20px;overflow-y:auto}
+.fslide{display:none;animation:fadeIn .3s ease}
+.fslide.act{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.ftitle{font-size:28px;font-weight:900;margin-bottom:6px}
+.fsub{font-size:15px;opacity:.65;margin-bottom:22px}
+.ocean-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.ocard{background:#2d3748;border-radius:14px;padding:16px;border-left:5px solid}
+.ocard.O{border-color:var(--cO)}.ocard.C{border-color:var(--cC)}.ocard.E{border-color:var(--cE)}.ocard.A{border-color:var(--cA)}.ocard.N{border-color:var(--cN)}
+.oletter{font-size:26px;font-weight:900;margin-bottom:4px}
+.ocard.O .oletter{color:var(--cO)}.ocard.C .oletter{color:var(--cC)}.ocard.E .oletter{color:var(--cE)}.ocard.A .oletter{color:var(--cA)}.ocard.N .oletter{color:var(--cN)}
+.oname{font-weight:700;font-size:14px;margin-bottom:3px}
+.omlay{font-size:12px;opacity:.6;margin-bottom:6px}
+.odesc{font-size:12px;opacity:.7;line-height:1.5}
+.opills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.opill{font-size:11px;padding:3px 8px;border-radius:10px;font-weight:600}
+.ocard.O .opill{background:rgba(124,58,237,.3);color:#c4b5fd}
+.ocard.C .opill{background:rgba(2,132,199,.3);color:#7dd3fc}
+.ocard.E .opill{background:rgba(234,88,12,.3);color:#fdba74}
+.ocard.A .opill{background:rgba(22,163,74,.3);color:#86efac}
+.ocard.N .opill{background:rgba(220,38,38,.3);color:#fca5a5}
+.fcard{background:#2d3748;border-radius:14px;padding:18px;margin-bottom:14px}
+.fcard h3{font-size:16px;margin-bottom:10px}
+.fcard p{font-size:13px;opacity:.8;line-height:1.65}
+.finput{display:flex;gap:10px;margin-top:12px}
+.finput input{flex:1;background:#4a5568;border:none;border-radius:8px;padding:12px 14px;color:#fff;font-size:14px;font-family:'Courier New',monospace}
+.finput input::placeholder{color:rgba(255,255,255,.35)}
+.plist{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto}
+.pitem{background:#2d3748;border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pname{font-size:13px;font-weight:600}
+.ppills{display:flex;gap:6px;flex-wrap:wrap}
+.ppill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+.ppill.O{background:rgba(124,58,237,.3);color:#c4b5fd}
+.ppill.C{background:rgba(2,132,199,.3);color:#7dd3fc}
+.ppill.E{background:rgba(234,88,12,.3);color:#fdba74}
+.ppill.A{background:rgba(22,163,74,.3);color:#86efac}
+.ppill.N{background:rgba(220,38,38,.3);color:#fca5a5}
+.pdel{background:transparent;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px}
+.pdel:hover{color:#f87171;background:rgba(220,38,38,.2)}
+.gchart{background:#2d3748;border-radius:14px;padding:20px;margin-top:14px}
+.gchart-inner{position:relative;height:280px}
+
+/* Word Cloud */
+.wc-area{background:#2d3748;border-radius:14px;padding:20px;min-height:200px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:12px}
+.wword{animation:popIn .3s ease;cursor:default;font-weight:700;border-radius:8px;padding:4px 10px}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* Detail slides */
+.dtrait-header{border-radius:14px;padding:22px;margin-bottom:16px;display:flex;align-items:center;gap:16px}
+.dtrait-header.O{background:rgba(124,58,237,.2);border-left:5px solid var(--cO)}
+.dtrait-header.C{background:rgba(2,132,199,.2);border-left:5px solid var(--cC)}
+.dtrait-header.E{background:rgba(234,88,12,.2);border-left:5px solid var(--cE)}
+.dtrait-header.A{background:rgba(22,163,74,.2);border-left:5px solid var(--cA)}
+.dtrait-header.N{background:rgba(220,38,38,.2);border-left:5px solid var(--cN)}
+.dtrait-icon{font-size:48px}
+.dtrait-title{font-size:22px;font-weight:800;margin-bottom:4px}
+.dtrait-sub{font-size:14px;opacity:.7}
+.dtcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.dtcol{background:#2d3748;border-radius:12px;padding:16px}
+.dtcol h4{font-size:13px;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.dtcol ul{list-style:none;padding:0}
+.dtcol li{font-size:13px;opacity:.85;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.dtcol li:last-child{border-bottom:none}
+.dtcol li::before{content:'• ';opacity:.5}
+
+/* Buttons */
+.btn{padding:12px 28px;border-radius:12px;border:none;cursor:pointer;font-size:15px;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--secondary);color:#fff}
+.btn-primary:hover{background:#c94e02;transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.btn-ghost:hover{background:rgba(255,255,255,.2)}
+.btn-dark{background:#4a5568;color:#fff}
+.btn-dark:hover{background:#718096}
+.btn-sm{padding:8px 18px;font-size:13px;border-radius:8px}
+.btn-success{background:#16a34a;color:#fff}
+.btn-success:hover{background:#15803d}
+
+/* Poll Activity */
+.poll-q{background:#2d3748;border-radius:14px;padding:20px;margin-bottom:14px}
+.poll-q h3{font-size:16px;margin-bottom:14px}
+.poll-opts{display:flex;flex-direction:column;gap:8px}
+.poll-opt{display:flex;align-items:center;gap:10px}
+.poll-opt label{font-size:14px;flex:1;opacity:.85}
+.poll-opt input[type=number]{width:70px;background:#4a5568;border:none;border-radius:6px;padding:6px 10px;color:#fff;font-size:14px;text-align:center}
+.poll-bar-wrap{flex:2;background:#4a5568;border-radius:6px;height:24px;overflow:hidden;position:relative}
+.poll-bar{height:100%;border-radius:6px;transition:width .5s ease;min-width:2px}
+.poll-bar-label{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#fff;mix-blend-mode:difference}
+
+.tips{background:#2d3748;border-radius:14px;padding:16px;margin-top:14px}
+.tips h4{font-size:13px;font-weight:700;opacity:.5;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.tip{font-size:13px;opacity:.8;padding:5px 0;line-height:1.5;display:flex;gap:8px}
+.tip::before{content:'💡';flex-shrink:0}
+
+/* Responsive */
+@media(min-width:600px){.rcards{flex-direction:row}}
+@media(min-width:700px){.dtcols{grid-template-columns:repeat(3,1fr)}}
+
+.tag{display:inline-block;background:rgba(255,255,255,.12);border-radius:6px;padding:3px 10px;font-size:12px;margin:3px}
+</style>
+</head>
+<body>
+
+<!-- ═══ WELCOME ═══ -->
+<div id="sw" class="screen active">
+  <div class="wc">
+    <div class="wlogo">🧠</div>
+    <h1 class="wtitle">Personality Traits</h1>
+    <p class="wsub">Program MyCorps · Model Big Five (OCEAN)</p>
+    <div class="wbadges">
+      <span class="badge">🎯 20 Soalan</span>
+      <span class="badge">⏱ 5–7 Minit</span>
+      <span class="badge">📊 Profil Lengkap</span>
+      <span class="badge">🤝 Keputusan Kumpulan</span>
+    </div>
+    <div class="rcards">
+      <div class="rcard" onclick="go('si')">
+        <span class="rico">👤</span>
+        <div>
+          <div class="rtitle">Saya Peserta</div>
+          <div class="rdesc">Ambil assessment personaliti saya</div>
+        </div>
+      </div>
+      <div class="rcard" onclick="go('sf')">
+        <span class="rico">🎓</span>
+        <div>
+          <div class="rtitle">Saya Fasilitator</div>
+          <div class="rdesc">Paparan slaid, aktiviti & keputusan kumpulan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INTRO PESERTA ═══ -->
+<div id="si" class="screen">
+  <div style="background:var(--primary);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px">
+    <span style="cursor:pointer;font-size:20px" onclick="go('sw')">←</span>
+    <span style="font-weight:700">Assessment Personaliti</span>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px">
+    <div class="icard">
+      <div class="iico">🌟</div>
+      <h2 class="ititle">Kenali Diri Anda</h2>
+      <p class="idesc">Assessment ini menggunakan Model Big Five (OCEAN) yang diiktiraf secara saintifik. Tiada jawapan betul atau salah — ikut perasaan pertama anda.</p>
+      <div class="steps">
+        <div class="step"><span class="snum">1</span><span class="stxt">Jawab 20 kenyataan berdasarkan skala 1–5</span></div>
+        <div class="step"><span class="snum">2</span><span class="stxt">Lihat profil personaliti dan skor OCEAN anda</span></div>
+        <div class="step"><span class="snum">3</span><span class="stxt">Kongsi <strong>Kod Peserta</strong> kepada fasilitator</span></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="startQuiz()">
+        Mulakan ➜
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ QUIZ ═══ -->
+<div id="sq" class="screen">
+  <div class="qhead">
+    <div class="qpbar"><div class="qpfill" id="qpfill" style="width:5%"></div></div>
+    <div class="qptext" id="qptext">Soalan 1 daripada 20</div>
+  </div>
+  <div class="qbody">
+    <div class="qcard" id="qcard">
+      <div class="qnum" id="qnum"></div>
+      <div class="qtxt" id="qtxt"></div>
+      <div class="scale-labels"><span>Sangat Tidak Setuju</span><span>Sangat Setuju</span></div>
+      <div class="sbtns" id="sbtns">
+        <button class="sbtn" data-v="1" onclick="pick(1)">1</button>
+        <button class="sbtn" data-v="2" onclick="pick(2)">2</button>
+        <button class="sbtn" data-v="3" onclick="pick(3)">3</button>
+        <button class="sbtn" data-v="4" onclick="pick(4)">4</button>
+        <button class="sbtn" data-v="5" onclick="pick(5)">5</button>
+      </div>
+      <div class="qnav">
+        <button class="btn btn-ghost" style="background:var(--primary);color:#fff" onclick="prevQ()" id="qprev">← Sebelum</button>
+        <button class="btn btn-primary" onclick="nextQ()" id="qnext">Seterus →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RESULTS ═══ -->
+<div id="sr" class="screen">
+  <div class="rhead">
+    <div style="font-size:13px;opacity:.7;margin-bottom:4px">Keputusan Assessment Anda</div>
+    <h2 style="font-size:24px;font-weight:800">Profil Personaliti Big Five</h2>
+  </div>
+  <div class="rcontent">
+    <div class="ptype-card">
+      <div class="ptype-emo" id="ptype-emo"></div>
+      <div class="ptype-name" id="ptype-name"></div>
+      <div class="ptype-desc" id="ptype-desc"></div>
+    </div>
+    <div class="chart-wrap">
+      <div style="font-weight:700;margin-bottom:12px;color:var(--primary)">📊 Profil OCEAN Anda</div>
+      <div class="chart-inner"><canvas id="radarChart"></canvas></div>
+    </div>
+    <div id="trait-list"></div>
+    <div class="code-box">
+      <div style="font-weight:700;font-size:15px;color:var(--primary);margin-bottom:6px">🔑 Kod Peserta</div>
+      <div class="code-hint">Berikan kod ini kepada fasilitator untuk masukkan ke paparan kumpulan</div>
+      <div class="code-val" id="result-code"></div>
+      <button class="btn btn-primary btn-sm" onclick="copyCode()">📋 Salin Kod</button>
+      <span id="copy-ok" style="font-size:13px;color:#16a34a;margin-left:10px;display:none">✓ Disalin!</span>
+    </div>
+    <div style="text-align:center;margin:16px 0 24px">
+      <button class="btn btn-primary" onclick="go('sw')">← Kembali ke Utama</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FACILITATOR ═══ -->
+<div id="sf" class="screen">
+  <div style="background:var(--primary);padding:10px 16px;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="cursor:pointer;font-size:18px;color:#fff;opacity:.7" onclick="go('sw')">←</span>
+      <span style="font-weight:800;color:#fff;font-size:15px">🎓 Mod Fasilitator — MyCorps Personality Traits</span>
+    </div>
+  </div>
+  <div class="fnav" id="fnav">
+    <button class="fnbtn act" onclick="fSlide('overview')">🗺 Gambaran</button>
+    <button class="fnbtn" onclick="fSlide('openness')">🔮 Openness</button>
+    <button class="fnbtn" onclick="fSlide('conscientiousness')">📋 Conscientiousness</button>
+    <button class="fnbtn" onclick="fSlide('extraversion')">⚡ Extraversion</button>
+    <button class="fnbtn" onclick="fSlide('agreeableness')">💚 Agreeableness</button>
+    <button class="fnbtn" onclick="fSlide('neuroticism')">🌊 Neuroticism</button>
+    <button class="fnbtn" onclick="fSlide('activity')">🎯 Aktiviti</button>
+    <button class="fnbtn" onclick="fSlide('group')">📊 Kumpulan</button>
+  </div>
+  <div class="fcontent">
+
+    <!-- OVERVIEW -->
+    <div class="fslide act" id="fs-overview">
+      <div class="ftitle">Model Big Five (OCEAN)</div>
+      <div class="fsub">Kerangka personaliti yang paling banyak dikaji & diakui secara saintifik di dunia</div>
+      <div class="ocean-grid">
+        <div class="ocard O">
+          <div class="oletter">O</div>
+          <div class="oname">Openness</div>
+          <div class="omlay">Keterbukaan</div>
+          <div class="odesc">Kreativiti, imaginasi, & minat terhadap pengalaman baru</div>
+          <div class="opills"><span class="opill">Kreatif</span><span class="opill">Inquisitif</span><span class="opill">Artistik</span></div>
+        </div>
+        <div class="ocard C">
+          <div class="oletter">C</div>
+          <div class="oname">Conscientiousness</div>
+          <div class="omlay">Ketelitian</div>
+          <div class="odesc">Teratur, disiplin, berorientasikan matlamat & boleh dipercayai</div>
+          <div class="opills"><span class="opill">Teratur</span><span class="opill">Disiplin</span><span class="opill">Teliti</span></div>
+        </div>
+        <div class="ocard E">
+          <div class="oletter">E</div>
+          <div class="oname">Extraversion</div>
+          <div class="omlay">Ekstraversi</div>
+          <div class="odesc">Energi sosial, bersemangat & selesa menjadi tumpuan</div>
+          <div class="opills"><span class="opill">Mesra</span><span class="opill">Bertenaga</span><span class="opill">Bercakap</span></div>
+        </div>
+        <div class="ocard A">
+          <div class="oletter">A</div>
+          <div class="oname">Agreeableness</div>
+          <div class="omlay">Keramahan</div>
+          <div class="odesc">Kerjasama, empati, kepercayaan & mengutamakan hubungan</div>
+          <div class="opills"><span class="opill">Penyayang</span><span class="opill">Koperatif</span><span class="opill">Empati</span></div>
+        </div>
+        <div class="ocard N">
+          <div class="oletter">N</div>
+          <div class="oname">Neuroticism</div>
+          <div class="omlay">Neurotisme</div>
+          <div class="odesc">Kepekaan emosi, kecenderungan merasai tekanan & kebimbangan</div>
+          <div class="opills"><span class="opill">Sensitif</span><span class="opill">Bimbang</span><span class="opill">Mendalam</span></div>
+        </div>
+      </div>
+      <div class="fcard">
+        <h3>💬 Poin Perbincangan Pembuka</h3>
+        <p>Tanya peserta: "Berdasarkan deskripsi ringkas di atas, mana satu yang paling menggambarkan anda?" — Minta peserta angkat tangan atau berdiri mengikut ciri dominan mereka sebelum assessment dimulakan.</p>
+      </div>
+      <div class="tips">
+        <h4>Tips Fasilitator</h4>
+        <div class="tip">Big Five bukan label tetap — ia adalah spektrum. Seseorang boleh tinggi dalam beberapa ciri sekaligus.</div>
+        <div class="tip">Skor boleh berubah mengikut konteks dan pengalaman hidup — ia bukan "takdir".</div>
+        <div class="tip">Elak memberi label negatif — setiap ciri ada kekuatan dan cabaran tersendiri.</div>
+      </div>
+    </div>
+
+    <!-- OPENNESS -->
+    <div class="fslide" id="fs-openness">
+      <div class="dtrait-header O">
+        <div class="dtrait-icon">🔮</div>
+        <div>
+          <div class="dtrait-title">Openness — Keterbukaan</div>
+          <div class="dtrait-sub">"Saya suka belajar perkara baru dan berfikir di luar kotak."</div>
+        </div>
+      </div>
+      <div class="dtcols">
+        <div class="dtcol">
+          <h4>✅ Kekuatan</h4>
+          <ul>
+            <li>Kreatif & inovatif dalam penyelesaian masalah</li>
+            <li>Mudah menyesuaikan diri dengan perubahan</li>
+            <li>Suka belajar perkara baru</li>
+            <li>Fikiran terbuka terhadap idea berlainan</li>
+            <li>Imaginatif & visionary</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>⚠️ Cabaran</h4>
+          <ul>
+            <li>Kadang terlalu banyak idea, sukar fokus</li>
+            <li>Mungkin bosan dengan rutin & kerja berulang</li>
+            <li>Boleh nampak "tidak praktikal" kepada orang lain</li>
+            <li>Perlu usaha lebih untuk siapkan projek</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>🏢 Di Tempat Kerja</h4>
+          <ul>
+            <li>Sesuai untuk peranan R&D, kreatif, inovasi</li>
+            <li>Cemerlang dalam brainstorming & ideation</li>
+            <li>Boleh jadi agen perubahan dalam organisasi</li>
+            <li>Perlu struktur untuk melaksanakan idea</li>
+          </ul>
+        </div>
+      </div>
+      <div class="fcard">
+        <h3>🎯 Soalan Perbincangan</h3>
+        <p>"Ceritakan satu masa anda mencuba cara baru yang tidak pernah dicuba orang lain dalam pasukan anda. Apa hasilnya?"<br><br>
+        "Bagaimana anda menguruskan situasi apabila perlu melakukan kerja yang sangat berulang dan rutin?"</p>
+      </div>
+    </div>
+
+    <!-- CONSCIENTIOUSNESS -->
+    <div class="fslide" id="fs-conscientiousness">
+      <div class="dtrait-header C">
+        <div class="dtrait-icon">📋</div>
+        <div>
+          <div class="dtrait-title">Conscientiousness — Ketelitian</div>
+          <div class="dtrait-sub">"Saya suka merancang, teratur, dan menyelesaikan apa yang saya mulakan."</div>
+        </div>
+      </div>
+      <div class="dtcols">
+        <div class="dtcol">
+          <h4>✅ Kekuatan</h4>
+          <ul>
+            <li>Boleh dipercayai & konsisten</li>
+            <li>Perancang yang baik & metodikal</li>
+            <li>Berorientasikan matlamat & disiplin diri</li>
+            <li>Berkualiti tinggi dalam kerja</li>
+            <li>Mengikuti prosedur & peraturan</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>⚠️ Cabaran</h4>
+          <ul>
+            <li>Boleh jadi terlalu perfeksionis</li>
+            <li>Sukar bertolak ansur jika rancangan berubah</li>
+            <li>Boleh nampak "kaku" atau keras kepala</li>
+            <li>Tekanan tinggi apabila target tidak tercapai</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>🏢 Di Tempat Kerja</h4>
+          <ul>
+            <li>Sesuai untuk pengurusan projek, kewangan, audit</li>
+            <li>Pemimpin yang dapat diandalkan</li>
+            <li>Cemerlang dalam persekitaran berstruktur</li>
+            <li>Perlu fleksibiliti dalam situasi tidak menentu</li>
+          </ul>
+        </div>
+      </div>
+      <div class="fcard">
+        <h3>🎯 Soalan Perbincangan</h3>
+        <p>"Bagaimana anda mengatur tugas harian anda? Ada sistem tertentu yang anda gunakan?"<br><br>
+        "Ceritakan situasi di mana anda terpaksa mengubah rancangan pada saat akhir. Bagaimana anda mengatasinya?"</p>
+      </div>
+    </div>
+
+    <!-- EXTRAVERSION -->
+    <div class="fslide" id="fs-extraversion">
+      <div class="dtrait-header E">
+        <div class="dtrait-icon">⚡</div>
+        <div>
+          <div class="dtrait-title">Extraversion — Ekstraversi</div>
+          <div class="dtrait-sub">"Saya dapat tenaga daripada interaksi sosial dan suka bersama orang ramai."</div>
+        </div>
+      </div>
+      <div class="dtcols">
+        <div class="dtcol">
+          <h4>✅ Kekuatan</h4>
+          <ul>
+            <li>Mudah membina hubungan & rangkaian</li>
+            <li>Komunikator yang kuat & berkarisma</li>
+            <li>Membawa semangat & tenaga kepada pasukan</li>
+            <li>Selesa memimpin & bercakap di khalayak ramai</li>
+            <li>Optimistik & proaktif</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>⚠️ Cabaran</h4>
+          <ul>
+            <li>Mungkin mendominasi perbincangan</li>
+            <li>Boleh jadi impulsif dalam keputusan</li>
+            <li>Kurang sabar dengan kerja bersendirian</li>
+            <li>Mungkin kurang mendengar berbanding bercakap</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>🏢 Di Tempat Kerja</h4>
+          <ul>
+            <li>Sesuai untuk jualan, pemasaran, PR, pengurusan</li>
+            <li>Penggerak kumpulan & motivator semula jadi</li>
+            <li>Cemerlang dalam persekitaran berpasukan</li>
+            <li>Perlu masa bersendirian untuk fokus kerja dalam</li>
+          </ul>
+        </div>
+      </div>
+      <div class="fcard">
+        <h3>🎯 Soalan Perbincangan</h3>
+        <p>"Adakah anda rasa lebih bertenaga selepas mesyuarat besar atau selepas bekerja seorang diri?"<br><br>
+        "Bagaimana anda menguruskan keperluan untuk masa bersendirian dalam persekitaran kerja yang sibuk?"</p>
+      </div>
+    </div>
+
+    <!-- AGREEABLENESS -->
+    <div class="fslide" id="fs-agreeableness">
+      <div class="dtrait-header A">
+        <div class="dtrait-icon">💚</div>
+        <div>
+          <div class="dtrait-title">Agreeableness — Keramahan</div>
+          <div class="dtrait-sub">"Saya mengutamakan hubungan baik dan suka membantu orang lain."</div>
+        </div>
+      </div>
+      <div class="dtcols">
+        <div class="dtcol">
+          <h4>✅ Kekuatan</h4>
+          <ul>
+            <li>Penyatu pasukan yang hebat</li>
+            <li>Empati tinggi & memahami perasaan orang lain</li>
+            <li>Mudah bekerjasama & bertolak ansur</li>
+            <li>Pembina kepercayaan yang semula jadi</li>
+            <li>Mengurangkan konflik dalam kumpulan</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>⚠️ Cabaran</h4>
+          <ul>
+            <li>Sukar berkata "tidak" kepada orang lain</li>
+            <li>Mungkin dieksploitasi oleh pihak lain</li>
+            <li>Sukar membuat keputusan tegas yang menyakitkan</li>
+            <li>Mengelak konflik walaupun perlu diselesaikan</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>🏢 Di Tempat Kerja</h4>
+          <ul>
+            <li>Sesuai untuk HR, kaunseling, perkhidmatan pelanggan</li>
+            <li>Pengantara konflik yang berkesan</li>
+            <li>Cemerlang dalam kerja berpasukan</li>
+            <li>Perlu asertiviti untuk kedudukan kepimpinan</li>
+          </ul>
+        </div>
+      </div>
+      <div class="fcard">
+        <h3>🎯 Soalan Perbincangan</h3>
+        <p>"Ceritakan masa anda terpaksa memberi maklum balas yang sukar kepada rakan sekerja. Bagaimana anda melakukannya?"<br><br>
+        "Bagaimana anda menguruskan situasi di mana keperluan anda bertentangan dengan keperluan orang lain?"</p>
+      </div>
+    </div>
+
+    <!-- NEUROTICISM -->
+    <div class="fslide" id="fs-neuroticism">
+      <div class="dtrait-header N">
+        <div class="dtrait-icon">🌊</div>
+        <div>
+          <div class="dtrait-title">Neuroticism — Neurositisme</div>
+          <div class="dtrait-sub">"Saya adalah orang yang sensitif secara emosi dan mudah terjejas oleh tekanan."</div>
+        </div>
+      </div>
+      <div class="tips" style="background:#3d2828;border-left:4px solid var(--cN);margin-bottom:16px">
+        <h4 style="color:#fca5a5">Nota Penting Fasilitator</h4>
+        <div class="tip" style="color:#fca5a5">Neuroticism bukan kelemahan — ia kepekaan emosi yang boleh menjadi kekuatan luar biasa apabila diurus dengan betul.</div>
+      </div>
+      <div class="dtcols">
+        <div class="dtcol">
+          <h4>✅ Kekuatan</h4>
+          <ul>
+            <li>Sangat peka terhadap risiko & masalah</li>
+            <li>Emosi yang kaya & mendalam</li>
+            <li>Empati yang tinggi terhadap penderitaan orang lain</li>
+            <li>Motivasi kuat untuk mengelak kesilapan</li>
+            <li>Sering pemikir yang mendalam & reflektif</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>⚠️ Cabaran</h4>
+          <ul>
+            <li>Lebih mudah mengalami kebimbangan & tekanan</li>
+            <li>Boleh terjejas dengan kritikan atau kegagalan</li>
+            <li>Suasana hati yang tidak menentu</li>
+            <li>Perlu masa lebih untuk pulih dari pengalaman negatif</li>
+          </ul>
+        </div>
+        <div class="dtcol">
+          <h4>🏢 Di Tempat Kerja</h4>
+          <ul>
+            <li>Sering "radar" organisasi untuk masalah tersembunyi</li>
+            <li>Perlu persekitaran kerja yang menyokong & stabil</li>
+            <li>Pemimpin yang berempati tinggi</li>
+            <li>Pengurusan tekanan adalah kemahiran utama untuk dibina</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- AKTIVITI -->
+    <div class="fslide" id="fs-activity">
+      <div class="ftitle">🎯 Aktiviti Kumpulan</div>
+      <div class="fsub">Gunakan aktiviti ini semasa sesi untuk melibatkan peserta secara aktif</div>
+
+      <!-- Word Cloud -->
+      <div class="fcard" style="margin-bottom:14px">
+        <h3>☁️ Word Cloud — "Saya adalah..."</h3>
+        <p style="margin-bottom:12px">Minta setiap peserta sebut satu perkataan yang menggambarkan personaliti mereka. Masukkan di bawah:</p>
+        <div style="display:flex;gap:10px">
+          <input id="wc-input" type="text" style="flex:1;background:#4a5568;border:none;border-radius:8px;padding:10px 14px;color:#fff;font-size:14px" placeholder="Taip perkataan & tekan Enter..." onkeypress="if(event.key==='Enter')addWord()">
+          <button class="btn btn-dark btn-sm" onclick="addWord()">+ Tambah</button>
+          <button class="btn btn-sm" style="background:#ef4444;color:#fff" onclick="clearWords()">🗑</button>
+        </div>
+        <div class="wc-area" id="wc-area">
+          <span style="opacity:.4;font-size:14px">Perkataan akan muncul di sini...</span>
+        </div>
+      </div>
+
+      <!-- Quick Poll -->
+      <div class="fcard">
+        <h3>📊 Poll Pantas — Ciri Dominan Saya</h3>
+        <p style="margin-bottom:14px">Minta peserta angkat tangan — yang manakah paling kuat dalam diri mereka? Masukkan bilangan dan klik Kemas Kini:</p>
+        <div id="poll-opts" class="poll-opts">
+          <div class="poll-opt"><label>🔮 Openness (Kreatif/Imaginatif)</label><input type="number" id="p0" min="0" value="0" oninput="updatePoll()"></div>
+          <div class="poll-opt"><label>📋 Conscientiousness (Teratur/Disiplin)</label><input type="number" id="p1" min="0" value="0" oninput="updatePoll()"></div>
+          <div class="poll-opt"><label>⚡ Extraversion (Sosial/Bertenaga)</label><input type="number" id="p2" min="0" value="0" oninput="updatePoll()"></div>
+          <div class="poll-opt"><label>💚 Agreeableness (Penyayang/Koperatif)</label><input type="number" id="p3" min="0" value="0" oninput="updatePoll()"></div>
+          <div class="poll-opt"><label>🌊 Neuroticism (Sensitif/Mendalam)</label><input type="number" id="p4" min="0" value="0" oninput="updatePoll()"></div>
+        </div>
+        <div id="poll-bars" style="margin-top:16px;display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+
+    <!-- GROUP RESULTS -->
+    <div class="fslide" id="fs-group">
+      <div class="ftitle">📊 Keputusan Kumpulan</div>
+      <div class="fsub">Masukkan Kod Peserta untuk lihat analisis keseluruhan pasukan</div>
+      <div class="fcard">
+        <h3>➕ Tambah Peserta</h3>
+        <p style="font-size:13px;opacity:.7;margin-bottom:8px">Format kod: O4.2-C3.8-E2.5-A4.0-N3.1 · Masukkan nama & kod dari peserta</p>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <input id="p-name" type="text" style="flex:0 0 130px;background:#4a5568;border:none;border-radius:8px;padding:10px 12px;color:#fff;font-size:13px" placeholder="Nama peserta">
+          <input id="p-code" type="text" style="flex:1;min-width:200px;background:#4a5568;border:none;border-radius:8px;padding:10px 12px;color:#fff;font-size:13px;font-family:monospace" placeholder="O4.2-C3.8-E2.5-A4.0-N3.1">
+          <button class="btn btn-success btn-sm" onclick="addParticipant()">+ Tambah</button>
+        </div>
+        <div id="p-err" style="color:#f87171;font-size:12px;margin-top:6px;display:none">⚠ Format kod tidak sah. Sila semak semula.</div>
+      </div>
+      <div class="plist" id="plist"></div>
+      <div class="gchart" id="gchart" style="display:none">
+        <div style="font-weight:700;margin-bottom:14px">Purata Skor Kumpulan (skala 1–5)</div>
+        <div class="gchart-inner"><canvas id="groupChart"></canvas></div>
+        <div id="group-insight" style="margin-top:14px;font-size:13px;opacity:.8;line-height:1.7"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────
+// DATA
+// ────────────────────────────────────────────────
+const QS = [
+  {t:"Saya suka mencuba perkara baru dan berbeza dalam kehidupan harian saya.",tr:'O'},
+  {t:"Saya mempunyai imaginasi yang aktif dan sering berfikir secara kreatif.",tr:'O'},
+  {t:"Saya tertarik dengan idea-idea abstrak, teori, dan konsep yang mendalam.",tr:'O'},
+  {t:"Saya menikmati pengalaman seni, muzik, sastera, atau budaya.",tr:'O'},
+  {t:"Saya sentiasa bersedia, teratur, dan tersusun dalam kerja saya.",tr:'C'},
+  {t:"Saya menyiapkan tugas dengan teliti dan memastikan semuanya sempurna.",tr:'C'},
+  {t:"Saya mengikuti jadual dan rancangan yang telah ditetapkan.",tr:'C'},
+  {t:"Saya bekerja keras dan konsisten untuk mencapai matlamat saya.",tr:'C'},
+  {t:"Saya mudah bergaul dan selesa berinteraksi dengan ramai orang.",tr:'E'},
+  {t:"Saya rasa bertenaga dan bersemangat apabila bersama orang lain.",tr:'E'},
+  {t:"Saya suka memulakan perbualan dengan orang yang baru saya kenali.",tr:'E'},
+  {t:"Saya gemar melibatkan diri dalam aktiviti kumpulan dan menjadi sebahagian daripada pasukan.",tr:'E'},
+  {t:"Saya suka membantu orang lain dan mengutamakan keperluan mereka.",tr:'A'},
+  {t:"Saya percaya bahawa kebanyakan orang mempunyai niat yang baik.",tr:'A'},
+  {t:"Saya mudah bertolak ansur dan berkompromi untuk menjaga keharmonian.",tr:'A'},
+  {t:"Saya rasa puas apabila dapat menyumbang kepada kejayaan orang lain.",tr:'A'},
+  {t:"Saya sering berasa bimbang atau cemas walaupun tiada sebab yang jelas.",tr:'N'},
+  {t:"Saya mudah terasa atau tersinggung apabila dikritik.",tr:'N'},
+  {t:"Suasana hati saya sering berubah-ubah mengikut keadaan sekeliling.",tr:'N'},
+  {t:"Saya memerlukan masa yang agak lama untuk pulih daripada pengalaman yang menekan.",tr:'N'},
+];
+
+const TRAITS = {
+  O:{name:'Openness',ml:'Keterbukaan',ico:'🔮',color:'#7c3aed'},
+  C:{name:'Conscientiousness',ml:'Ketelitian',ico:'📋',color:'#0284c7'},
+  E:{name:'Extraversion',ml:'Ekstraversi',ico:'⚡',color:'#ea580c'},
+  A:{name:'Agreeableness',ml:'Keramahan',ico:'💚',color:'#16a34a'},
+  N:{name:'Neuroticism',ml:'Neurositisme',ico:'🌊',color:'#dc2626'},
+};
+
+const TYPES = {
+  O:{emo:'🎨',name:'Peneroka Kreatif',desc:'Anda seorang yang penuh imaginasi, ingin tahu, dan terbuka terhadap pengalaman baru. Anda berkembang pesat dalam persekitaran yang memerlukan kreativiti dan pemikiran inovatif.'},
+  C:{emo:'🏆',name:'Arkitek Kejayaan',desc:'Anda seorang yang teratur, boleh dipercayai, dan berorientasikan matlamat. Anda berkembang pesat dalam persekitaran berstruktur dan cemerlang dalam merancang serta melaksanakan rancangan.'},
+  E:{emo:'🌟',name:'Penggerak Sosial',desc:'Anda seorang yang bersemangat, mesra, dan penuh tenaga. Anda berkembang pesat dalam interaksi sosial dan mampu memotivasikan orang lain dengan kehadiran dan karisma anda.'},
+  A:{emo:'💛',name:'Penjaga Hubungan',desc:'Anda seorang yang penyayang, koperatif, dan mengutamakan keharmonian. Anda berkembang pesat dalam persekitaran yang memerlukan kerjasama berpasukan dan empati yang tinggi.'},
+  N:{emo:'🌊',name:'Pemikir Mendalam',desc:'Anda seorang yang sensitif secara emosi dan sangat peka terhadap persekitaran. Kepekaan anda adalah kekuatan — ia membolehkan anda memahami nuansa yang orang lain terlepas pandang.'},
+};
+
+// ────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────
+let qi=0, ans={}, scores={}, participants=[], words=[];
+let radarInst=null, groupInst=null;
+
+// ────────────────────────────────────────────────
+// NAVIGATION
+// ────────────────────────────────────────────────
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz(){
+  qi=0; ans={};
+  go('sq');
+  renderQ();
+}
+
+// ────────────────────────────────────────────────
+// QUIZ
+// ────────────────────────────────────────────────
+function renderQ(){
+  const q=QS[qi];
+  document.getElementById('qnum').textContent=`Ciri: ${TRAITS[q.tr].name} ${TRAITS[q.tr].ico}`;
+  document.getElementById('qtxt').textContent=q.t;
+  document.getElementById('qpfill').style.width=((qi+1)/QS.length*100)+'%';
+  document.getElementById('qptext').textContent=`Soalan ${qi+1} daripada ${QS.length}`;
+  document.getElementById('qprev').style.opacity=qi===0?'.4':'1';
+  document.getElementById('qprev').disabled=qi===0;
+  document.getElementById('qnext').textContent=qi===QS.length-1?'Selesai ✓':'Seterus →';
+
+  // reset buttons
+  document.querySelectorAll('.sbtn').forEach(b=>{
+    b.classList.remove('sel');
+    if(ans[qi]&&parseInt(b.dataset.v)===ans[qi]) b.classList.add('sel');
+  });
+
+  // animate
+  const card=document.getElementById('qcard');
+  card.style.animation='none';
+  void card.offsetWidth;
+  card.style.animation='slideUp .3s ease';
+}
+
+function pick(v){
+  ans[qi]=v;
+  document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('sel'));
+  document.querySelector(`.sbtn[data-v="${v}"]`).classList.add('sel');
+}
+
+function nextQ(){
+  if(!ans[qi]){
+    document.querySelectorAll('.sbtn').forEach(b=>{b.style.animation='shake .3s ease'; setTimeout(()=>b.style.animation='',400)});
+    document.getElementById('sbtns').style.outline='2px solid #ef4444';
+    setTimeout(()=>document.getElementById('sbtns').style.outline='',800);
+    return;
+  }
+  if(qi<QS.length-1){qi++;renderQ();}
+  else showResults();
+}
+
+function prevQ(){if(qi>0){qi--;renderQ();}}
+
+// ────────────────────────────────────────────────
+// RESULTS
+// ────────────────────────────────────────────────
+function showResults(){
+  // calculate
+  scores={O:[],C:[],E:[],A:[],N:[]};
+  QS.forEach((q,i)=>{if(ans[i])scores[q.tr].push(ans[i]);});
+  Object.keys(scores).forEach(t=>{
+    const arr=scores[t];
+    scores[t]=arr.length?+(arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2):0;
+  });
+
+  // dominant trait
+  const dom=Object.entries(scores).reduce((a,b)=>a[1]>b[1]?a:b)[0];
+  const pt=TYPES[dom];
+  document.getElementById('ptype-emo').textContent=pt.emo;
+  document.getElementById('ptype-name').textContent=pt.name;
+  document.getElementById('ptype-desc').textContent=pt.desc;
+
+  // trait list
+  const tl=document.getElementById('trait-list');
+  tl.innerHTML='';
+  Object.entries(TRAITS).forEach(([k,t])=>{
+    const sc=scores[k], pct=((sc-1)/4*100).toFixed(0);
+    tl.innerHTML+=`<div class="tcard">
+      <span class="tico">${t.ico}</span>
+      <div class="tinfo">
+        <div class="tname">${t.name} <span style="font-weight:400;color:var(--muted);font-size:12px">— ${t.ml}</span></div>
+        <div class="tbarwrap"><div class="tbar" style="width:${pct}%;background:${t.color}"></div></div>
+        <div class="tscore">${sc} / 5 &nbsp;·&nbsp; ${getLevel(sc)}</div>
+      </div>
+    </div>`;
+  });
+
+  // code
+  const code=Object.entries(scores).map(([k,v])=>`${k}${v}`).join('-');
+  document.getElementById('result-code').textContent=code;
+
+  go('sr');
+
+  // radar chart
+  setTimeout(()=>{
+    if(radarInst){radarInst.destroy();}
+    const ctx=document.getElementById('radarChart').getContext('2d');
+    radarInst=new Chart(ctx,{
+      type:'radar',
+      data:{
+        labels:['Openness','Conscientiousness','Extraversion','Agreeableness','Neuroticism'],
+        datasets:[{
+          label:'Skor Anda',
+          data:['O','C','E','A','N'].map(k=>scores[k]),
+          backgroundColor:'rgba(30,58,95,.25)',
+          borderColor:'#1e3a5f',
+          pointBackgroundColor:['#7c3aed','#0284c7','#ea580c','#16a34a','#dc2626'],
+          pointRadius:6,
+          borderWidth:2.5,
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:1,max:5,ticks:{stepSize:1,font:{size:11}},pointLabels:{font:{size:12,weight:'bold'}}}},plugins:{legend:{display:false}}}
+    });
+  },200);
+}
+
+function getLevel(s){
+  if(s>=4.5)return'Sangat Tinggi';
+  if(s>=3.5)return'Tinggi';
+  if(s>=2.5)return'Sederhana';
+  if(s>=1.5)return'Rendah';
+  return'Sangat Rendah';
+}
+
+function copyCode(){
+  const code=document.getElementById('result-code').textContent;
+  navigator.clipboard.writeText(code).then(()=>{
+    const ok=document.getElementById('copy-ok');
+    ok.style.display='inline';
+    setTimeout(()=>ok.style.display='none',2000);
+  });
+}
+
+// ────────────────────────────────────────────────
+// FACILITATOR
+// ────────────────────────────────────────────────
+function fSlide(name){
+  document.querySelectorAll('.fslide').forEach(s=>s.classList.remove('act'));
+  document.getElementById('fs-'+name).classList.add('act');
+  document.querySelectorAll('.fnbtn').forEach(b=>b.classList.remove('act'));
+  event.target.classList.add('act');
+}
+
+// WORD CLOUD
+const WC_COLORS=['#7c3aed','#0284c7','#ea580c','#16a34a','#dc2626','#d97706','#db2777','#0891b2','#65a30d'];
+function addWord(){
+  const inp=document.getElementById('wc-input');
+  const w=inp.value.trim();
+  if(!w)return;
+  words.push(w); inp.value='';
+  renderWordCloud();
+}
+function clearWords(){words=[];renderWordCloud();}
+function renderWordCloud(){
+  const area=document.getElementById('wc-area');
+  if(!words.length){area.innerHTML='<span style="opacity:.4;font-size:14px">Perkataan akan muncul di sini...</span>';return;}
+  area.innerHTML=words.map(w=>{
+    const sz=Math.floor(Math.random()*30)+20;
+    const col=WC_COLORS[Math.floor(Math.random()*WC_COLORS.length)];
+    return`<span class="wword" style="font-size:${sz}px;color:${col}">${w}</span>`;
+  }).join('');
+}
+
+// POLL
+function updatePoll(){
+  const vals=['p0','p1','p2','p3','p4'].map(id=>parseInt(document.getElementById(id).value)||0);
+  const total=vals.reduce((a,b)=>a+b,0)||1;
+  const labels=['🔮 O','📋 C','⚡ E','💚 A','🌊 N'];
+  const colors=['#7c3aed','#0284c7','#ea580c','#16a34a','#dc2626'];
+  const bars=document.getElementById('poll-bars');
+  bars.innerHTML=vals.map((v,i)=>{
+    const pct=(v/total*100).toFixed(0);
+    return`<div class="poll-opt">
+      <label style="width:160px;font-size:13px">${labels[i]}</label>
+      <div class="poll-bar-wrap" style="flex:1">
+        <div class="poll-bar" style="width:${pct}%;background:${colors[i]}"></div>
+        <span class="poll-bar-label">${v} (${pct}%)</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// GROUP RESULTS
+function addParticipant(){
+  const name=document.getElementById('p-name').value.trim()||`Peserta ${participants.length+1}`;
+  const code=document.getElementById('p-code').value.trim().toUpperCase();
+  const err=document.getElementById('p-err');
+  const parsed=parseCode(code);
+  if(!parsed){err.style.display='block';return;}
+  err.style.display='none';
+  participants.push({name,scores:parsed,code});
+  document.getElementById('p-name').value='';
+  document.getElementById('p-code').value='';
+  renderParticipants();
+  renderGroupChart();
+}
+
+function parseCode(code){
+  try{
+    const re=/O(\d+\.?\d*)-C(\d+\.?\d*)-E(\d+\.?\d*)-A(\d+\.?\d*)-N(\d+\.?\d*)/i;
+    const m=code.match(re);
+    if(!m)return null;
+    const o={O:+m[1],C:+m[2],E:+m[3],A:+m[4],N:+m[5]};
+    if(Object.values(o).some(v=>v<1||v>5))return null;
+    return o;
+  }catch{return null;}
+}
+
+function renderParticipants(){
+  const list=document.getElementById('plist');
+  list.innerHTML=participants.map((p,i)=>`
+    <div class="pitem">
+      <span class="pname">👤 ${p.name}</span>
+      <div class="ppills">
+        ${Object.entries(p.scores).map(([k,v])=>`<span class="ppill ${k}">${k}${v}</span>`).join('')}
+      </div>
+      <button class="pdel" onclick="removeP(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeP(i){
+  participants.splice(i,1);
+  renderParticipants();
+  renderGroupChart();
+}
+
+function renderGroupChart(){
+  const gc=document.getElementById('gchart');
+  if(!participants.length){gc.style.display='none';return;}
+  gc.style.display='block';
+
+  // averages
+  const avgs={O:0,C:0,E:0,A:0,N:0};
+  participants.forEach(p=>Object.keys(avgs).forEach(k=>avgs[k]+=p.scores[k]));
+  Object.keys(avgs).forEach(k=>avgs[k]=+(avgs[k]/participants.length).toFixed(2));
+
+  // insight
+  const dom=Object.entries(avgs).reduce((a,b)=>a[1]>b[1]?a:b)[0];
+  const ins=document.getElementById('group-insight');
+  ins.innerHTML=`<strong>Analisis Kumpulan (${participants.length} peserta):</strong><br>
+  Ciri dominan kumpulan anda ialah <strong>${TRAITS[dom].ico} ${TRAITS[dom].name}</strong> (Purata: ${avgs[dom]}/5).<br>
+  ${getGroupInsight(avgs,dom)}`;
+
+  if(groupInst){groupInst.destroy();}
+  const ctx=document.getElementById('groupChart').getContext('2d');
+  groupInst=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Openness','Conscientiousness','Extraversion','Agreeableness','Neuroticism'],
+      datasets:[{
+        label:'Purata Kumpulan',
+        data:['O','C','E','A','N'].map(k=>avgs[k]),
+        backgroundColor:['rgba(124,58,237,.7)','rgba(2,132,199,.7)','rgba(234,88,12,.7)','rgba(22,163,74,.7)','rgba(220,38,38,.7)'],
+        borderColor:['#7c3aed','#0284c7','#ea580c','#16a34a','#dc2626'],
+        borderWidth:2,
+        borderRadius:8,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      scales:{y:{min:1,max:5,ticks:{stepSize:1}}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw}/5 — ${getLevel(ctx.raw)}`}}}
+    }
+  });
+}
+
+function getGroupInsight(avgs,dom){
+  const insights={
+    O:'Pasukan anda cenderung kreatif dan terbuka kepada idea baru. Galakkan inovasi dan berikan ruang untuk eksperimen.',
+    C:'Pasukan anda cenderung teratur dan boleh dipercayai. Mereka berkembang pesat dengan prosedur dan matlamat yang jelas.',
+    E:'Pasukan anda cenderung mesra dan bertenaga. Mereka berkembang pesat dalam persekitaran yang sosial dan kolaboratif.',
+    A:'Pasukan anda cenderung koperatif dan harmoni. Mereka mementingkan hubungan baik dan bekerja dengan baik bersama-sama.',
+    N:'Pasukan anda cenderung sensitif dan mendalam. Mereka memerlukan persekitaran yang menyokong dan komunikasi yang terbuka.',
+  };
+  return insights[dom];
+}
+
+// ────────────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('sq').classList.contains('active')){
+    if(e.key==='ArrowRight'||e.key===' ')nextQ();
+    if(e.key==='ArrowLeft')prevQ();
+    if(['1','2','3','4','5'].includes(e.key))pick(parseInt(e.key));
+  }
+});
+</script>
+</body>
+</html>
